@@ -185,8 +185,12 @@
         }
 
         try {
-          // eslint-disable-next-line no-new
-          new Swiper(container, cfg);
+          // Let the theme size and place the slides before Swiper measures
+          // them. Listeners registered at script load run here, synchronously,
+          // so Swiper never sees the photos at their original size.
+          container.dispatchEvent(new CustomEvent('nbbib-swiper:before-init', { bubbles: true }));
+          var swiper = new Swiper(container, cfg);
+          container.dispatchEvent(new CustomEvent('nbbib-swiper:init', { bubbles: true, detail: { swiper: swiper } }));
         } catch (err) {
           console.error('Swiper init error for', container, err);
           // In case of error, reveal the content so users are not stuck with hidden content.

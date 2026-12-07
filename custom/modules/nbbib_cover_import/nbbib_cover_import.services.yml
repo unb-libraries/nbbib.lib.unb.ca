@@ -1,0 +1,15 @@
+services:
+  logger.channel.nbbib_cover_import:
+    parent: logger.channel_base
+    arguments: ['nbbib_cover_import']
+
+  nbbib_cover_import.fetcher:
+    class: Drupal\nbbib_cover_import\CoverFetcher
+    arguments:
+      - '@http_client'
+      - '@entity_type.manager'
+      - '@file_system'
+      - '@state'
+      - '@datetime.time'
+      - '@config.factory'
+      - '@logger.channel.nbbib_cover_import'

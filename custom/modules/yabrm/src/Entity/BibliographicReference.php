@@ -725,15 +725,11 @@ class BibliographicReference extends RevisionableContentEntityBase implements Bi
           ->setDisplayConfigurable('form', TRUE)
           ->setDisplayConfigurable('view', TRUE);
           
+    // Unix timestamp of the last cover check that found no cover. Older rows
+    // hold a month number (1-12), which reads as a long-past check.
     $fields['ol_cover_missing'] = BaseFieldDefinition::create('integer')
       ->setLabel(t('Cover Missing Date'))
-      ->setRevisionable(FALSE)
-      ->addPropertyConstraints('value', [
-        'Range' => [
-          'min' => 1,
-          'max' => 12,
-        ],
-      ]);
+      ->setRevisionable(FALSE);
 
     return $fields;
   }
@@ -1297,8 +1293,8 @@ class BibliographicReference extends RevisionableContentEntityBase implements Bi
   /**
    * {@inheritdoc}
    */
-  public function setCoverMissing($month) {
-    return $this->set('ol_cover_missing', $month);
+  public function setCoverMissing($timestamp) {
+    return $this->set('ol_cover_missing', $timestamp);
   }
 
   /**

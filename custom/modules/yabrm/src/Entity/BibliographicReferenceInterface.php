@@ -625,22 +625,22 @@ interface BibliographicReferenceInterface extends ContentEntityInterface, Revisi
   public function setCover(array $values);
 
   /**
-   * Gets the Bibliographic Reference last missing cover date.
+   * Gets when a cover check last found no cover for the reference.
    *
-   * @return int
-   *   The last missing cover month number.
+   * @return int|null
+   *   A Unix timestamp, or NULL if no check has found the cover missing.
    */
   public function getCoverMissing();
 
   /**
-   * Sets the Bibliographic Reference last missing cover date.
+   * Sets when a cover check last found no cover for the reference.
    *
-   * @param int $month
-   *   The last missing cover month number.
+   * @param int|null $timestamp
+   *   A Unix timestamp, or NULL to clear the mark.
    *
    * @return \Drupal\yabrm\Entity\BibliographicReferenceInterface
    *   The called Bibliographic Reference entity.
    */
-  public function setCoverMissing(int $month);
+  public function setCoverMissing(?int $timestamp);
 
 }

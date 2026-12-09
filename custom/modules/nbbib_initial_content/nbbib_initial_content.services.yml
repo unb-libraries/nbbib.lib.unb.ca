@@ -9,3 +9,8 @@ services:
     arguments: ['@entity_type.manager']
     tags:
       - { name: event_subscriber }
+  nbbib_initial_content.nble_primary_sources_migrate_subscriber:
+    class: Drupal\nbbib_initial_content\Event\NblePrimarySourcesMigrateEvent
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: event_subscriber }

@@ -1,0 +1,32 @@
+id: nbbib_1001_nble_primary_sources
+label: NBLE primary sources appended to NBBIB contributor sources
+
+migration_tags:
+  - CSV
+
+source:
+  plugin: csv
+  path: '/app/html/modules/custom/nbbib_initial_content/data/csv/nbbib_1001_nble_primary_sources.csv'
+  header_row_count: 1
+  ids: [url]
+
+  fields:
+    - name: url
+      label: NBLE URL
+    - name: name
+      label: Name
+    - name: primary_sources
+      label: Primary Sources
+
+# Matching and appending happen in NblePrimarySourcesMigrateEvent.
+process: {}
+
+destination:
+  plugin: noop
+
+dependencies:
+  module:
+    - nbbib_initial_content
+  enforced:
+    module:
+    - nbbib_initial_content

@@ -18,8 +18,10 @@ source:
     - name: primary_sources
       label: Primary Sources
 
-# Matching and appending happen in NblePrimarySourcesMigrateEvent.
-process: {}
+# Matching and appending happen in NblePrimarySourcesMigrateEvent. The process
+# entry is a placeholder: core skips the row loop when there is no pipeline.
+process:
+  url: url
 
 destination:
   plugin: noop

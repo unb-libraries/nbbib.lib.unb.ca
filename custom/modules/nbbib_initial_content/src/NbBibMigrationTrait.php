@@ -94,6 +94,14 @@ trait NbBibMigrationTrait {
       'nbbib_17_archaeology_6_reports' => 'Archaeology',
       'nbbib_17_archaeology_7_films' => 'Archaeology',
       'nbbib_17_archaeology_8_websites' => 'Archaeology',
+      'nbbib_18_nble_worldcat_1_journal_articles' => 'NBLE WorldCat',
+      'nbbib_18_nble_worldcat_2_books' => 'NBLE WorldCat',
+      'nbbib_18_nble_worldcat_3_book_sections' => 'NBLE WorldCat',
+      'nbbib_18_nble_worldcat_4_theses' => 'NBLE WorldCat',
+      'nbbib_18_nble_worldcat_5_conference_papers' => 'NBLE WorldCat',
+      'nbbib_18_nble_worldcat_6_reports' => 'NBLE WorldCat',
+      'nbbib_18_nble_worldcat_7_films' => 'NBLE WorldCat',
+      'nbbib_18_nble_worldcat_8_websites' => 'NBLE WorldCat',
     ];
   }
 

@@ -7,7 +7,7 @@ dependencies:
     - field.field.node.essays_header.body
     - node.type.essays_header
   module:
-    - text
+    - text_with_summary
     - user
 id: node.essays_header.teaser
 targetEntityType: node

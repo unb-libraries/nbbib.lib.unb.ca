@@ -7,7 +7,7 @@ dependencies:
     - node.type.essays_header
   module:
     - path
-    - text
+    - text_with_summary
 id: node.essays_header.default
 targetEntityType: node
 bundle: essays_header

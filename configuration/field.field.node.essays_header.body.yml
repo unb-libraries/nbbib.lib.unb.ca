@@ -7,7 +7,7 @@ dependencies:
     - filter.format.unb_libraries
     - node.type.essays_header
   module:
-    - text
+    - text_with_summary
 id: node.essays_header.body
 field_name: body
 entity_type: node

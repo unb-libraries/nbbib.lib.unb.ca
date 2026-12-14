@@ -7,7 +7,7 @@ dependencies:
     - node.type.static_content_page
   module:
     - path
-    - text
+    - text_with_summary
 id: node.static_content_page.default
 targetEntityType: node
 bundle: static_content_page

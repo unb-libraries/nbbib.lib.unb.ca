@@ -7,7 +7,7 @@ dependencies:
     - field.field.node.nbbib_essay.body
     - node.type.nbbib_essay
   module:
-    - text
+    - text_with_summary
     - user
 id: node.nbbib_essay.teaser
 targetEntityType: node

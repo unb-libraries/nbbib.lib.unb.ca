@@ -588,6 +588,18 @@ class BibliographicReference extends RevisionableContentEntityBase implements Bi
       ->setDisplayConfigurable('form', TRUE)
       ->setDisplayConfigurable('view', TRUE);
 
+    // Editor-only: shown on the edit form, never in view displays.
+    $fields['notes_migration'] = BaseFieldDefinition::create('text_long')
+      ->setLabel(t('Notes (migration)'))
+      ->setDescription(t('Notes added by data migrations, e.g. possible duplicates. Only visible to site editors.'))
+      ->setDisplayOptions('form', [
+        'type' => 'text_textarea',
+        'weight' => 31,
+        'settings' => ['rows' => 4],
+      ])
+      ->setDisplayConfigurable('form', FALSE)
+      ->setDisplayConfigurable('view', FALSE);
+
     $fields['status'] = BaseFieldDefinition::create('boolean')
       ->setLabel(t('Published'))
       ->setDescription(t('Is this entry published on the site?'))

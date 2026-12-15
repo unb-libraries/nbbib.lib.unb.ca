@@ -1,0 +1,11 @@
+name: NBBIB Migrate
+type: module
+description: Migrations for NBBIB site content.
+core: 8.x
+core_version_requirement: ^9 || ^10 || ^11
+package: Migration
+dependencies:
+  - migrate:migrate
+  - migrate_plus:migrate_plus
+  - migrate_tools:migrate_tools
+  - migrate_source_csv:migrate_source_csv

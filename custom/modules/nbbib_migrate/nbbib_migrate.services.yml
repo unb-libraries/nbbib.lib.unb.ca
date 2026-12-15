@@ -1,0 +1,16 @@
+services:
+  nbbib_migrate.0_reference_migrate_subscriber:
+    class: Drupal\nbbib_migrate\Event\ReferenceMigrateEvent
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: event_subscriber }
+  nbbib_migrate.0_reference_migrate_subscriber_paragraphs:
+    class: Drupal\nbbib_migrate\Event\ReferenceMigrateParagraphEvent
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: event_subscriber }
+  nbbib_migrate.nble_worldcat_migrate_subscriber:
+    class: Drupal\nbbib_migrate\Event\NbleWorldcatMigrateEvent
+    arguments: ['@entity_type.manager', '@database', '@transliteration']
+    tags:
+      - { name: event_subscriber }

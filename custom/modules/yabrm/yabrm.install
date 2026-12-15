@@ -1,0 +1,28 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the yabrm module.
+ */
+
+use Drupal\yabrm\Entity\BibliographicReference;
+
+/**
+ * Add the notes_migration field to all reference types.
+ */
+function yabrm_update_10001() {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $field_manager = \Drupal::service('entity_field.manager');
+  $installed = [];
+
+  foreach (\Drupal::entityTypeManager()->getDefinitions() as $type_id => $type) {
+    if (is_a($type->getClass(), BibliographicReference::class, TRUE)
+      && !$manager->getFieldStorageDefinition('notes_migration', $type_id)) {
+      $definition = $field_manager->getBaseFieldDefinitions($type_id)['notes_migration'];
+      $manager->installFieldStorageDefinition('notes_migration', $type_id, 'yabrm', $definition);
+      $installed[] = $type_id;
+    }
+  }
+
+  return t('Added notes_migration to: @types.', ['@types' => implode(', ', $installed) ?: 'none']);
+}

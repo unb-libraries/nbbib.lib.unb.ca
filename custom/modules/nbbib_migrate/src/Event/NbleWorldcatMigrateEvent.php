@@ -251,15 +251,20 @@ class NbleWorldcatMigrateEvent implements EventSubscriberInterface {
     $row_names = $this->nameSet($names);
     $best = NULL;
 
-    foreach ([$year, $year - 1, $year + 1] as $y) {
+    // Without a year, compare only with references that have none (stored
+    // under 0 by loadReferences()).
+    $row_year = ctype_digit((string) $year) ? (int) $year : 0;
+    $years = $row_year ? [$row_year, $row_year - 1, $row_year + 1] : [0];
+
+    foreach ($years as $y) {
       foreach ($this->references[$y] ?? [] as [$type, $id, $ref_title, $ref_strict, $ref_fuzzy]) {
-        $title_score = $this->similarity($fuzzy, $ref_fuzzy) - 0.05 * abs($y - (int) $year);
+        $title_score = $this->similarity($fuzzy, $ref_fuzzy) - 0.05 * abs($y - $row_year);
         if ($title_score < self::TITLE_MIN || "$type:$id" === $self) {
           continue;
         }
 
         $ref_names = $this->nameSet($this->referenceNames($type, $id));
-        $identical = $strict === $ref_strict && $y == $year && $row_names == $ref_names;
+        $identical = $strict === $ref_strict && $y === $row_year && $row_names == $ref_names;
         $confidence = $identical ? 1.0 : min(0.99, 0.8 * $title_score + 0.2 * $this->nameOverlap($row_names, $ref_names));
 
         if ($confidence >= self::FLAG_MIN && (!$best || $confidence > $best['confidence'])) {
@@ -268,7 +273,7 @@ class NbleWorldcatMigrateEvent implements EventSubscriberInterface {
             'identical' => $identical,
             'type' => $type,
             'id' => $id,
-            'label' => "$ref_title ($y)",
+            'label' => $y ? "$ref_title ($y)" : "$ref_title (no year)",
           ];
         }
       }

@@ -9,6 +9,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Url;
 use Drupal\migrate\Event\MigrateEvents;
 use Drupal\migrate\Event\MigrateImportEvent;
+use Drupal\migrate\Event\MigratePostRowSaveEvent;
 use Drupal\migrate\MigrateSkipRowException;
 use Drupal\migrate_plus\Event\MigrateEvents as MigratePlusEvents;
 use Drupal\migrate_plus\Event\MigratePrepareRowEvent;
@@ -103,11 +104,25 @@ class NbleWorldcatMigrateEvent implements EventSubscriberInterface {
   protected $nbleUrls = NULL;
 
   /**
-   * Messages to print after each migration.
+   * Contributor notices to print after each migration.
    *
    * @var string[]
    */
   protected $report = [];
+
+  /**
+   * Skipped and flagged rows, one entry per match, for the details CSV.
+   *
+   * @var array[]
+   */
+  protected $details = [];
+
+  /**
+   * Row totals for the summary printed after each migration.
+   *
+   * @var int[]
+   */
+  protected $counts = ['skipped' => 0, 'unpublished' => 0, 'published' => 0];
 
   /**
    * Constructs a new NbleWorldcatMigrateEvent object.
@@ -130,6 +145,7 @@ class NbleWorldcatMigrateEvent implements EventSubscriberInterface {
    */
   public static function getSubscribedEvents() {
     $events[MigratePlusEvents::PREPARE_ROW][] = ['onPrepareRow', 0];
+    $events[MigrateEvents::POST_ROW_SAVE][] = ['onPostRowSave', 0];
     $events[MigrateEvents::POST_IMPORT][] = ['onPostImport', 0];
     return $events;
   }
@@ -178,25 +194,31 @@ class NbleWorldcatMigrateEvent implements EventSubscriberInterface {
     $title = $row->getSourceProperty('title');
     $year = substr(trim($row->getSourceProperty('publication_date') ?? ''), 0, 4);
     $notes = [];
+    $matches = [];
 
     if ($match = $this->findReference($title, $year, $names, $self)) {
       if ($match['identical'] && !$self) {
-        $this->report[] = "Skipped $key \"$title\" ($year): identical to {$match['type']} {$match['id']}";
+        $this->addDetail($key, 'skipped', $title, $year, 'reference', '', $match);
+        $this->counts['skipped']++;
         throw new MigrateSkipRowException('', TRUE);
       }
       $notes[] = $this->note($match['confidence'], 'Possible duplicate of', $match);
+      $matches[] = ['reference', '', $match];
     }
 
     foreach (array_unique($names) as $name) {
       if ($match = $this->findContributor($name)) {
         $notes[] = $this->note($match['confidence'], 'Contributor ' . Html::escape($name) . ' possibly duplicates', $match);
+        $matches[] = ['contributor', $name, $match];
       }
     }
 
     // Clean new records are published (see ReferenceMigrateParagraphEvent).
     $row->setSourceProperty('publish_on_import', !$notes);
     if ($notes) {
-      $this->report[] = "Flagged $key \"$title\" ($year): " . count($notes) . " possible duplicate(s)";
+      foreach ($matches as [$kind, $name, $match]) {
+        $this->addDetail($key, 'unpublished', $title, $year, $kind, $name, $match);
+      }
     }
     else {
       $notes[] = '100%: No possible duplicates found';
@@ -209,7 +231,87 @@ class NbleWorldcatMigrateEvent implements EventSubscriberInterface {
   }
 
   /**
-   * Print what was skipped or flagged.
+   * Count saved rows as published or unpublished.
+   *
+   * @param \Drupal\migrate\Event\MigratePostRowSaveEvent $event
+   *   The post-row-save event.
+   */
+  public function onPostRowSave(MigratePostRowSaveEvent $event) {
+    if (!str_starts_with($event->getMigration()->id(), self::MIGRATION_PREFIX)) {
+      return;
+    }
+    $published = (bool) $event->getRow()->getSourceProperty('publish_on_import');
+    $this->counts[$published ? 'published' : 'unpublished']++;
+  }
+
+  /**
+   * Record a skipped or flagged row's match for the details CSV.
+   *
+   * @param string $key
+   *   The row key.
+   * @param string $outcome
+   *   'skipped' or 'unpublished'.
+   * @param string $title
+   *   The row title.
+   * @param string $year
+   *   The row publication year.
+   * @param string $kind
+   *   'reference' or 'contributor'.
+   * @param string $name
+   *   The row's contributor name, for contributor matches.
+   * @param array $match
+   *   The match from findReference() or findContributor().
+   */
+  protected function addDetail($key, $outcome, $title, $year, $kind, $name, array $match) {
+    $this->details[] = [
+      $key,
+      $outcome,
+      $title,
+      $year,
+      $kind,
+      $name,
+      round($match['confidence'] * 100),
+      $match['type'],
+      $match['id'],
+      $match['label'],
+    ];
+  }
+
+  /**
+   * Write the details CSV to the temporary directory.
+   *
+   * @param string $migration_id
+   *   The migration ID, used in the file name.
+   *
+   * @return string|null
+   *   The file path, or NULL if it could not be written.
+   */
+  protected function writeDetails($migration_id) {
+    $path = \Drupal::service('file_system')->getTempDirectory() . "/{$migration_id}_" . date('Ymd_His') . '.csv';
+    if (!$handle = fopen($path, 'w')) {
+      return NULL;
+    }
+    fputcsv($handle, [
+      'key',
+      'outcome',
+      'title',
+      'year',
+      'match_kind',
+      'contributor_name',
+      'confidence',
+      'matched_type',
+      'matched_id',
+      'matched_label',
+    ]);
+    foreach ($this->details as $line) {
+      fputcsv($handle, $line);
+    }
+    fclose($handle);
+    return $path;
+  }
+
+  /**
+   * Print totals and notices; write skipped or flagged rows to a CSV.
    *
    * @param \Drupal\migrate\Event\MigrateImportEvent $event
    *   The post-import event.
@@ -219,11 +321,23 @@ class NbleWorldcatMigrateEvent implements EventSubscriberInterface {
       return;
     }
 
-    echo "\n" . $event->getMigration()->id() . ": " . count($this->report) . " notices.\n";
-    foreach ($this->report as $line) {
-      echo "  - $line\n";
+    echo "\n" . $event->getMigration()->id() . ":\n";
+    echo "  Skipped (already in NBBIB):                   {$this->counts['skipped']}\n";
+    echo "  Imported unpublished (possible duplicates):   {$this->counts['unpublished']}\n";
+    echo "  Imported published (no possible duplicates):  {$this->counts['published']}\n";
+    if ($this->details) {
+      $path = $this->writeDetails($event->getMigration()->id());
+      echo $path ? "  Details (one line per match): $path\n" : "  [ERROR] Could not write the details CSV.\n";
     }
+    if ($this->report) {
+      echo "\n  Notices:\n";
+      foreach ($this->report as $line) {
+        echo "  - $line\n";
+      }
+    }
+    $this->details = [];
     $this->report = [];
+    $this->counts = array_fill_keys(array_keys($this->counts), 0);
   }
 
   /**

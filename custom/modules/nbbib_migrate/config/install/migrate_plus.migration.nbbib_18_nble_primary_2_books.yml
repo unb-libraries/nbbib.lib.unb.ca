@@ -1,5 +1,5 @@
-id: nbbib_18_nble_worldcat_4_theses
-label: NBLE WorldCat Thesis references for NBBIB
+id: nbbib_18_nble_primary_2_books
+label: NBLE primary sources Book references for NBBIB
 
 migration_tags:
   - CSV
@@ -7,7 +7,7 @@ migration_tags:
 
 source:
   plugin: csv
-  path: '/app/html/modules/custom/nbbib_migrate/data/csv/nbbib_18_nble_worldcat.csv'
+  path: '/app/html/modules/custom/nbbib_migrate/data/csv/nbbib_18_nble_primary.csv'
   header_row_count: 1
   ids: [key]
   constants:
@@ -289,7 +289,7 @@ process:
     plugin: skip_on_value
     method: row
     not_equals: true
-    value: thesis
+    value: book
     source: item_type
   external_key_ref: key
   title: title
@@ -297,14 +297,9 @@ process:
   publication_year: publication_year
   publication_month: publication_month
   publication_day: publication_day
-  publication_title: publication_title
-  num_pages: num_pages
   short_title: short_title
-  publisher: publisher
-  place: place
   language: language
   rights: rights
-  thesis_type: thesis_type
   archive: archive
   archive_location: archive_location
   library_catalog: library_catalog
@@ -323,13 +318,21 @@ process:
       - extra
   notes: notes
   notes_private: notes_private
-  translator: translator
+  isbn: isbn
+  num_pages: num_pages
+  volume: volume
+  num_volumes: num_volumes
+  series: series
+  series_number: series_number
+  publisher: publisher
+  place: place
+  edition: edition
   physical_description: physical_description
   notes_migration/value: notes_migration
   notes_migration/format: constants/notes_format
 
 destination:
-  plugin: entity:yabrm_thesis
+  plugin: entity:yabrm_book
 
 dependencies:
   module:

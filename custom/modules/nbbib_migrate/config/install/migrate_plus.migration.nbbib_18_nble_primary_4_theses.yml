@@ -1,5 +1,5 @@
-id: nbbib_18_nble_worldcat_1_journal_articles
-label: NBLE WorldCat Journal article references for NBBIB
+id: nbbib_18_nble_primary_4_theses
+label: NBLE primary sources Thesis references for NBBIB
 
 migration_tags:
   - CSV
@@ -7,7 +7,7 @@ migration_tags:
 
 source:
   plugin: csv
-  path: '/app/html/modules/custom/nbbib_migrate/data/csv/nbbib_18_nble_worldcat.csv'
+  path: '/app/html/modules/custom/nbbib_migrate/data/csv/nbbib_18_nble_primary.csv'
   header_row_count: 1
   ids: [key]
   constants:
@@ -289,18 +289,22 @@ process:
     plugin: skip_on_value
     method: row
     not_equals: true
-    value: journalArticle
+    value: thesis
     source: item_type
-
   external_key_ref: key
   title: title
   abstract_note: abstract_note
   publication_year: publication_year
   publication_month: publication_month
   publication_day: publication_day
+  publication_title: publication_title
+  num_pages: num_pages
   short_title: short_title
+  publisher: publisher
+  place: place
   language: language
   rights: rights
+  thesis_type: thesis_type
   archive: archive
   archive_location: archive_location
   library_catalog: library_catalog
@@ -319,22 +323,13 @@ process:
       - extra
   notes: notes
   notes_private: notes_private
-  publication_title: publication_title
-  issn: issn
-  doi: doi
-  pages: pages
-  issue: issue
-  volume: volume
-  journal_abbr: journal_abbr
-  series: series
-  series_text: series_text
-  series_title: series_title
-  publisher: publisher
+  translator: translator
+  physical_description: physical_description
   notes_migration/value: notes_migration
   notes_migration/format: constants/notes_format
 
 destination:
-  plugin: entity:yabrm_journal_article
+  plugin: entity:yabrm_thesis
 
 dependencies:
   module:

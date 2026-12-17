@@ -17,7 +17,7 @@ use Drupal\nbbib_migrate\NbBibMigrationTrait;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
- * NBLE WorldCat migrations: duplicate checks and migration notes.
+ * NBLE primary sources migrations: duplicate checks and migration notes.
  *
  * References and contributor paragraphs are created by the regular Zotero
  * migration subscribers. This one:
@@ -27,11 +27,11 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
  *   contributors), or "100%" when there are none, and NBLE provenance;
  * - marks rows with no possible duplicates to be published on import.
  */
-class NbleWorldcatMigrateEvent implements EventSubscriberInterface {
+class NblePrimaryMigrateEvent implements EventSubscriberInterface {
 
   use NbBibMigrationTrait;
 
-  const MIGRATION_PREFIX = 'nbbib_18_nble_worldcat_';
+  const MIGRATION_PREFIX = 'nbbib_18_nble_primary_';
 
   // CSV columns that can hold contributor names.
   const NAME_FIELDS = [
@@ -125,7 +125,7 @@ class NbleWorldcatMigrateEvent implements EventSubscriberInterface {
   protected $counts = ['skipped' => 0, 'unpublished' => 0, 'published' => 0];
 
   /**
-   * Constructs a new NbleWorldcatMigrateEvent object.
+   * Constructs a new NblePrimaryMigrateEvent object.
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $type_manager
    *   Dependency injection for entity_type.manager.

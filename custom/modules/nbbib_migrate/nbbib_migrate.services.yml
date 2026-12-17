@@ -9,8 +9,8 @@ services:
     arguments: ['@entity_type.manager']
     tags:
       - { name: event_subscriber }
-  nbbib_migrate.nble_worldcat_migrate_subscriber:
-    class: Drupal\nbbib_migrate\Event\NbleWorldcatMigrateEvent
+  nbbib_migrate.nble_primary_migrate_subscriber:
+    class: Drupal\nbbib_migrate\Event\NblePrimaryMigrateEvent
     arguments: ['@entity_type.manager', '@database', '@transliteration']
     tags:
       - { name: event_subscriber }

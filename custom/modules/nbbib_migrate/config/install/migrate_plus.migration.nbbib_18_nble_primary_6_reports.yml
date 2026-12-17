@@ -1,5 +1,5 @@
-id: nbbib_18_nble_worldcat_6_reports
-label: NBLE WorldCat Report references for NBBIB
+id: nbbib_18_nble_primary_6_reports
+label: NBLE primary sources Report references for NBBIB
 
 migration_tags:
   - CSV
@@ -7,7 +7,7 @@ migration_tags:
 
 source:
   plugin: csv
-  path: '/app/html/modules/custom/nbbib_migrate/data/csv/nbbib_18_nble_worldcat.csv'
+  path: '/app/html/modules/custom/nbbib_migrate/data/csv/nbbib_18_nble_primary.csv'
   header_row_count: 1
   ids: [key]
   constants:

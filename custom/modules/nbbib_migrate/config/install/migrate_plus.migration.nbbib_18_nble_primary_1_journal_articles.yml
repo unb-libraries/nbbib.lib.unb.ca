@@ -1,5 +1,5 @@
-id: nbbib_18_nble_worldcat_7_films
-label: NBLE WorldCat Film references for NBBIB
+id: nbbib_18_nble_primary_1_journal_articles
+label: NBLE primary sources Journal article references for NBBIB
 
 migration_tags:
   - CSV
@@ -7,7 +7,7 @@ migration_tags:
 
 source:
   plugin: csv
-  path: '/app/html/modules/custom/nbbib_migrate/data/csv/nbbib_18_nble_worldcat.csv'
+  path: '/app/html/modules/custom/nbbib_migrate/data/csv/nbbib_18_nble_primary.csv'
   header_row_count: 1
   ids: [key]
   constants:
@@ -289,13 +289,12 @@ process:
     plugin: skip_on_value
     method: row
     not_equals: true
-    value: videoRecording
+    value: journalArticle
     source: item_type
 
   external_key_ref: key
   title: title
   abstract_note: abstract_note
-  released: publication_year
   publication_year: publication_year
   publication_month: publication_month
   publication_day: publication_day
@@ -330,15 +329,12 @@ process:
   series: series
   series_text: series_text
   series_title: series_title
-  distributor: publisher
   publisher: publisher
-  cast_member: performers
-  running_time: running_time
   notes_migration/value: notes_migration
   notes_migration/format: constants/notes_format
 
 destination:
-  plugin: entity:yabrm_film
+  plugin: entity:yabrm_journal_article
 
 dependencies:
   module:

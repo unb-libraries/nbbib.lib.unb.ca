@@ -13,7 +13,7 @@ source:
   constants:
     oclc_regex: /[^0-9]/
     nullstring: ''
-    notes_format: basic_html
+    notes_format: unb_libraries
 
   fields:
     0:

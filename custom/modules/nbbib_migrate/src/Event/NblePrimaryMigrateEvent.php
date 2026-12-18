@@ -329,6 +329,7 @@ class NblePrimaryMigrateEvent implements EventSubscriberInterface {
       $path = $this->writeDetails($event->getMigration()->id());
       echo $path ? "  Details (one line per match): $path\n" : "  [ERROR] Could not write the details CSV.\n";
     }
+    $this->addMenuLink();
     if ($this->report) {
       echo "\n  Notices:\n";
       foreach ($this->report as $line) {
@@ -338,6 +339,44 @@ class NblePrimaryMigrateEvent implements EventSubscriberInterface {
     $this->details = [];
     $this->report = [];
     $this->counts = array_fill_keys(array_keys($this->counts), 0);
+  }
+
+  /**
+   * Add the NBLE collection to the main menu's Collections, if not there yet.
+   *
+   * Runs after every import but adds the link once; an editor may then move,
+   * rename or disable it like any other menu link.
+   */
+  protected function addMenuLink() {
+    $name = self::getMigrations()[self::MIGRATION_PREFIX . '1_journal_articles'];
+    $ids = $this->typeManager->getStorage('yabrm_collection')->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('name', $name)
+      ->range(0, 1)
+      ->execute();
+    if (!$ids) {
+      return;
+    }
+
+    $uri = 'entity:yabrm_collection/' . reset($ids);
+    $storage = $this->typeManager->getStorage('menu_link_content');
+    if ($storage->loadByProperties(['menu_name' => 'main', 'link.uri' => $uri])) {
+      return;
+    }
+
+    $storage->create([
+      'title' => $name,
+      'description' => $name,
+      'menu_name' => 'main',
+      'parent' => 'nbbib_core.collections',
+      'link' => ['uri' => $uri],
+      // Between "NB Authors' Archival Papers" (30) and "New Brunswick
+      // Imprints" (40), as set in nbbib_core.links.menu.yml.
+      'weight' => 35,
+      'expanded' => FALSE,
+      'enabled' => TRUE,
+    ])->save();
+    $this->report[] = "Added \"$name\" to the Collections menu.";
   }
 
   /**

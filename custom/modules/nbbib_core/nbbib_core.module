@@ -384,23 +384,24 @@ function nbbib_core_form_views_exposed_form_alter(&$form, $form_state, $form_id)
       ],
       '#default_value' => '',
     ];
+    // List every collection, so new ones (e.g. created by a migration) appear
+    // without a code change. The filter matches the collection name exactly.
+    $collections = \Drupal::entityTypeManager()
+      ->getStorage('yabrm_collection')
+      ->loadMultiple();
+    $names = [];
+    foreach ($collections as $collection) {
+      $name = $collection->getName();
+      $names[$name] = $name;
+    }
+    natcasesort($names);
     unset($form['collections_5']['#size']);
     $form['collections_5'] = [
       '#type' => 'select',
-      '#options' => [
-        '' => '- Any -',
-        'Archaeology' => 'Archaeology', 
-        'Architecture' => 'Architecture', 
-        'Bibliographies' => 'Bibliographies',
-        'Business and Industry' => 'Business and Industry', 
-        "Children's Books of Brunswick Press" => "Children's Books of Brunswick Press",
-        "Children's Literature" => "Children's Literature",
-        "NB Authors' Archival Papers" => "NB Authors' Archival Papers",
-        'New Brunswick Imprints' => 'New Brunswick Imprints',
-        'Religion' => 'Religion',
-      ],
+      '#options' => ['' => '- Any -'] + $names,
       '#default_value' => '',
     ];
+    $form['#cache']['tags'][] = 'yabrm_collection_list';
   }
   if ($form['#id'] == "views-exposed-form-nb-bibliography-contributor-lister-page-1") {
     // Override published input for better readability.

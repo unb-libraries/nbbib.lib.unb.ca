@@ -26,3 +26,28 @@ jobs:
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
       GH_CONTAINER_REGISTRY_USER: ${{ secrets.GH_CONTAINER_REGISTRY_USER }}
       GH_CONTAINER_REGISTRY_TOKEN: ${{ secrets.GH_CONTAINER_REGISTRY_TOKEN }}
+
+  # Keeps dev up for 4 days after each deploy, instead of the 48 hours the
+  # cluster's downscaler (go-kube-downscaler, grace period set in the shared
+  # Helm chart) would otherwise allow. Excludes the deployment from
+  # downscaling until then; the downscaler scales it to zero afterwards.
+  extend-dev-uptime:
+    needs: deploy
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
+    name: Keep dev up for 4 days
+    runs-on: ubuntu-latest
+    steps:
+      - uses: azure/setup-kubectl@v5
+        name: Install Kubectl
+      - uses: azure/k8s-set-context@v5
+        name: Set Kubectl Context
+        with:
+          method: kubeconfig
+          kubeconfig: ${{ secrets.KUBE_CONFIG_DATA }}
+      - name: Exclude from downscaling for 4 days
+        run: |
+          set -euo pipefail
+          until=$(date -u -d '+4 days' +%Y-%m-%dT%H:%M:%SZ)
+          kubectl annotate deployment nbbib-lib-unb-ca --namespace=dev --overwrite \
+            downscaler/exclude-until="$until"
+          echo "Dev stays up until $until."

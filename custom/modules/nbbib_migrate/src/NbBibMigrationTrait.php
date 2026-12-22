@@ -102,6 +102,14 @@ trait NbBibMigrationTrait {
       'nbbib_18_nble_primary_6_reports' => 'NBLE Primary Sources',
       'nbbib_18_nble_primary_7_films' => 'NBLE Primary Sources',
       'nbbib_18_nble_primary_8_websites' => 'NBLE Primary Sources',
+      'nbbib_19_worldcat_1_journal_articles' => 'WorldCat',
+      'nbbib_19_worldcat_2_books' => 'WorldCat',
+      'nbbib_19_worldcat_3_book_sections' => 'WorldCat',
+      'nbbib_19_worldcat_4_theses' => 'WorldCat',
+      'nbbib_19_worldcat_5_conference_papers' => 'WorldCat',
+      'nbbib_19_worldcat_6_reports' => 'WorldCat',
+      'nbbib_19_worldcat_7_films' => 'WorldCat',
+      'nbbib_19_worldcat_8_websites' => 'WorldCat',
     ];
   }
 

@@ -14,3 +14,8 @@ services:
     arguments: ['@entity_type.manager', '@database', '@transliteration']
     tags:
       - { name: event_subscriber }
+  nbbib_migrate.worldcat_migrate_subscriber:
+    class: Drupal\nbbib_migrate\Event\WorldcatMigrateEvent
+    arguments: ['@entity_type.manager', '@database', '@transliteration']
+    tags:
+      - { name: event_subscriber }

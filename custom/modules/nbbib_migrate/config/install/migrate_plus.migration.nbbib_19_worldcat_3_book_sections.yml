@@ -1,0 +1,78 @@
+id: nbbib_19_worldcat_3_book_sections
+label: WorldCat Book Section references for NBBIB
+
+migration_tags:
+  - MARC
+  - NBBIB WorldCat
+
+source:
+  plugin: marc
+  path: '/app/html/modules/custom/nbbib_migrate/data/marc/nbbib_19_worldcat.mrc'
+  # Only records whose 593 jurisdiction mentions this (records without a 593
+  # are kept). Remove to import every record.
+  jurisdiction: New Brunswick
+  constants:
+    oclc_regex: /[^0-9]/
+    nullstring: ''
+    notes_format: unb_libraries
+
+process:
+  type:
+    plugin: skip_on_value
+    method: row
+    not_equals: true
+    value: bookSection
+    source: item_type
+  external_key_ref: key
+  title: title
+  isbn: isbn
+  abstract_note: abstract_note
+  publication_year: publication_year
+  publication_month: publication_month
+  publication_day: publication_day
+  publication_title: publication_title
+  pages: pages
+  volume: volume
+  num_volumes: num_volumes
+  short_title: short_title
+  series: series
+  series_number: series_number
+  publisher: publisher
+  place: place
+  language: language
+  rights: rights
+  archive: archive
+  archive_location: archive_location
+  library_catalog: library_catalog
+  call_number: call_number
+  extra:
+    plugin: callback
+    callable: trim
+    source: extra
+  oclc:
+    plugin: callback
+    callable: preg_replace
+    unpack_source: true
+    source:
+      - constants/oclc_regex
+      - constants/nullstring
+      - extra
+  notes: notes
+  notes_private/value: notes_private
+  notes_private/format: constants/notes_format
+  editor: editor
+  series_editor: series_editor
+  translator: translator
+  edition: edition
+  notes_migration/value: notes_migration
+  notes_migration/format: constants/notes_format
+
+destination:
+  plugin: entity:yabrm_book_section
+
+dependencies:
+  module:
+    - nbbib_migrate
+  enforced:
+    module:
+    - nbbib_migrate
